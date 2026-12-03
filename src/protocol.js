@@ -4,7 +4,7 @@ export const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const ROOM_CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/;
 export const MAX_WS_MESSAGE_BYTES = 2048;
 export const WS_TICKET_TTL_MS = 60_000;
-export const APP_ORIGIN = "https://henry-hughes89.github.io";
+export const APP_ORIGIN = "https://henry-hughes89.github.io,https://ligadejuegosymatematicas.github.io";
 
 export function makeRoomCode(randomBytes) {
   if (randomBytes.length < CODE_LENGTH) throw new Error("Faltan bytes aleatorios");
@@ -14,7 +14,7 @@ export function validCode(code) {
   return typeof code === "string" && ROOM_CODE_RE.test(code);
 }
 export function isAllowedOrigin(origin, expected = APP_ORIGIN) {
-  return origin === expected;
+  return typeof origin === "string" && origin !== "" && expected.split(",").map(value => value.trim()).filter(Boolean).includes(origin);
 }
 export function publicRoomState(state, connected = []) {
   return {

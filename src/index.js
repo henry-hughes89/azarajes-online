@@ -8,9 +8,11 @@ const bearer=r=>/^Bearer (.+)$/.exec(r.headers.get('authorization')||'')?.[1]||'
 export default {
  async fetch(request,env){
   const url=new URL(request.url),origin=request.headers.get('origin');
-  const cors={'Access-Control-Allow-Origin':env.APP_ORIGIN||APP_ORIGIN,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type','Vary':'Origin','Cache-Control':'no-store'};
+  const allowed=isAllowedOrigin(origin,env.APP_ORIGIN||APP_ORIGIN);
+  const cors={'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type','Vary':'Origin','Cache-Control':'no-store'};
+  if(allowed)cors['Access-Control-Allow-Origin']=origin;
   const wrap=r=>{const h=new Headers(r.headers);for(const [k,v] of Object.entries(cors))h.set(k,v);return new Response(r.body,{status:r.status,headers:h});};
-  if(origin&&!isAllowedOrigin(origin,env.APP_ORIGIN||APP_ORIGIN))return wrap(fail('Origen no autorizado',403));
+  if(origin!==null&&!allowed)return wrap(fail('Origen no autorizado',403));
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(url.pathname==='/health'&&request.method==='GET')return wrap(json({ok:true,service:'AZARAJES Online v0.5',rulesEngine:true,rules:'v0.6'}));
   if(url.pathname==='/api/rooms'&&request.method==='POST'){
