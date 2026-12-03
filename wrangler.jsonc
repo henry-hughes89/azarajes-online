@@ -5,7 +5,7 @@
   "compatibility_date": "2026-11-23",
   "workers_dev": true,
   "vars": {
-    "APP_ORIGIN": "https://henry-hughes89.github.io"
+    "APP_ORIGIN": "https://henry-hughes89.github.io,https://ligadejuegosymatematicas.github.io"
   },
   "durable_objects": {
     "bindings": [
