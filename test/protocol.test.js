@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeRoomCode,validCode,publicRoomState,isAllowedOrigin,CODE_LENGTH} from '../src/protocol.js';
+import {makeRoomCode,validCode,publicRoomState,isAllowedOrigin,CODE_LENGTH,APP_ORIGIN} from '../src/protocol.js';
 
 test('códigos de sala con longitud exacta y alfabeto seguro',()=>{
   assert.equal(makeRoomCode(Uint8Array.from([0,1,2,3,4,5,6,7])), 'ABCDEFGH');
@@ -16,8 +16,15 @@ test('la respuesta pública no contiene credenciales',()=>{
   assert.deepEqual(result.online,{A:true,B:false});
   assert.equal(JSON.stringify(result).includes('private-'),false);
 });
-test('CORS específico al sitio publicado',()=>{
+test('CORS específico a ambos sitios publicados',()=>{
   assert.equal(isAllowedOrigin('https://henry-hughes89.github.io'),true);
+  assert.equal(isAllowedOrigin('https://ligadejuegosymatematicas.github.io'),true);
   assert.equal(isAllowedOrigin('https://example.org'),false);
   assert.equal(isAllowedOrigin('https://henry-hughes89.github.io.attacker.test'),false);
+  assert.equal(isAllowedOrigin('https://ligadejuegosymatematicas.github.io.attacker.test'),false);
+  assert.equal(isAllowedOrigin('null'),false);
+  assert.equal(isAllowedOrigin(null),false);
+  assert.equal(isAllowedOrigin('',APP_ORIGIN),false);
+  assert.equal(isAllowedOrigin('https://ligadejuegosymatematicas.github.io','https://henry-hughes89.github.io'),false);
+  assert.equal(isAllowedOrigin('https://ligadejuegosymatematicas.github.io','https://henry-hughes89.github.io, https://ligadejuegosymatematicas.github.io'),true);
 });
